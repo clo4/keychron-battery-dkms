@@ -35,6 +35,7 @@
 
 #define USB_VENDOR_ID_KEYCHRON		0x3434
 #define USB_VENDOR_ID_LEMOKEY		0x362d
+#define KEYCHRON_RECV_VENDOR_ALIAS	0x340f
 #define USB_DEVICE_ID_KEYCHRON_M5	0xd048
 #define USB_DEVICE_ID_KEYCHRON_M6	0xd049
 #define USB_DEVICE_ID_LEMOKEY_G1	0xd033
@@ -333,6 +334,13 @@ static int keychron_query_paired_product(struct keychron_device *kdev,
 
 		paired_device_id->vendor = get_unaligned_le16(&slot[0]);
 		paired_device_id->product = get_unaligned_le16(&slot[2]);
+
+		/*
+		 * The Ultra-Link 8K (seen on firmware 1.06) reports a paired M5
+		 * as 340f:d048, while the mouse's own USB ID is 3434:d048.
+		 */
+		if (paired_device_id->vendor == KEYCHRON_RECV_VENDOR_ALIAS)
+			paired_device_id->vendor = USB_VENDOR_ID_KEYCHRON;
 
 		return 0;
 	}
